@@ -1,0 +1,381 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.game{font-family:'Nunito',var(--font-sans);max-width:700px;margin:0 auto;padding:0.5rem 0}
+.scene-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:16px;overflow:hidden;margin-bottom:1rem}
+.scene-art{width:100%;height:180px;position:relative;overflow:hidden}
+.scene-label{position:absolute;bottom:10px;left:14px;background:rgba(0,0,0,0.55);color:white;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:0.04em}
+.scene-body{padding:1.25rem}
+.speaker-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem}
+.avatar{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid transparent}
+.avatar.volunteer{background:#E6F1FB;border-color:#85B7EB;font-size:20px}
+.avatar.kid{background:#FAEEDA;border-color:#EF9F27;font-size:20px}
+.avatar.narrator{background:#EEEDFE;border-color:#AFA9EC;font-size:16px}
+.bubble{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:10px 14px;flex:1;font-size:14px;line-height:1.6;color:var(--color-text-primary)}
+.bubble b{font-weight:700}
+.bubble.narrator-bubble{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489}
+.bubble.kid-bubble{background:#FFF8EE;border-color:#EF9F27;color:#633806}
+.scenario-title{font-size:17px;font-weight:800;color:var(--color-text-primary);margin-bottom:6px}
+.scenario-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.25rem;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice-btn{width:100%;text-align:left;padding:12px 16px;border-radius:10px;border:1.5px solid var(--color-border-tertiary);background:var(--color-background-primary);font-size:13px;font-family:'Nunito',var(--font-sans);cursor:pointer;color:var(--color-text-primary);transition:all 0.18s;font-weight:600;line-height:1.5}
+.choice-btn:hover{border-color:#378ADD;background:#E6F1FB;color:#0C447C}
+.choice-btn.correct{border-color:#3B6D11;background:#EAF3DE;color:#27500A;cursor:default}
+.choice-btn.wrong{border-color:#A32D2D;background:#FCEBEB;color:#791F1F;cursor:default}
+.choice-btn.neutral{border-color:#854F0B;background:#FAEEDA;color:#412402;cursor:default}
+.choice-btn.disabled{pointer-events:none;opacity:0.5}
+.result-box{margin-top:1rem;padding:14px 16px;border-radius:10px;font-size:13px;line-height:1.6;font-weight:600;display:none}
+.result-box.show{display:block}
+.result-box.correct{background:#EAF3DE;border:1.5px solid #97C459;color:#27500A}
+.result-box.wrong{background:#FCEBEB;border:1.5px solid #F09595;color:#791F1F}
+.result-box.neutral{background:#FAEEDA;border:1.5px solid #FAC775;color:#412402}
+.result-box .result-title{font-size:15px;font-weight:800;margin-bottom:4px}
+.score-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;background:var(--color-background-secondary);border-radius:10px;padding:10px 14px}
+.score-hearts{display:flex;gap:4px;font-size:18px}
+.score-label{font-size:12px;color:var(--color-text-secondary);flex:1;text-align:right;font-weight:600}
+.progress-dots{display:flex;gap:5px;justify-content:center;margin-bottom:1rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);transition:all 0.3s}
+.dot.done{background:#1D9E75;border-color:#1D9E75}
+.dot.active{background:#378ADD;border-color:#378ADD;transform:scale(1.3)}
+.next-btn{display:none;width:100%;margin-top:1rem;padding:12px;border-radius:10px;border:none;background:#1D9E75;color:white;font-size:14px;font-family:'Nunito',var(--font-sans);font-weight:800;cursor:pointer;transition:background 0.15s}
+.next-btn:hover{background:#0F6E56}
+.next-btn.show{display:block}
+.end-screen{text-align:center;padding:1.5rem 1rem}
+.end-badge{font-size:56px;margin-bottom:0.75rem}
+.end-title{font-size:22px;font-weight:800;margin-bottom:6px}
+.end-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.25rem;line-height:1.6}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.end-stat{background:var(--color-background-secondary);border-radius:10px;padding:12px 8px;text-align:center}
+.end-stat-num{font-size:22px;font-weight:800;color:var(--color-text-primary)}
+.end-stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px;font-weight:600}
+.restart-btn{padding:12px 28px;border-radius:10px;border:none;background:#1D9E75;color:white;font-size:14px;font-family:'Nunito',var(--font-sans);font-weight:800;cursor:pointer}
+.fade-in{animation:fadeIn 0.4s ease forwards}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.choice-letter{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--color-border-tertiary);color:var(--color-text-secondary);font-size:11px;font-weight:800;text-align:center;line-height:22px;margin-right:8px;flex-shrink:0}
+.choice-inner{display:flex;align-items:flex-start;gap:0}
+</style>
+
+<div class="game" id="game">
+
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:0.5px solid var(--color-border-tertiary)">
+  <div style="width:34px;height:34px;border-radius:8px;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;font-family:'Nunito',sans-serif;font-weight:800">T</div>
+  <div>
+    <div style="font-size:15px;font-weight:800;color:var(--color-text-primary)">TASK Volunteer Training</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);font-weight:600">Choose your own adventure</div>
+  </div>
+  <div style="margin-left:auto;font-size:12px;color:var(--color-text-secondary);font-weight:600" id="score-display">Score: 0</div>
+</div>
+
+<div class="progress-dots" id="progress-dots"></div>
+<div class="score-bar-row">
+  <div class="score-hearts" id="hearts-display"></div>
+  <div class="score-label" id="trust-label">Kid's trust: building...</div>
+</div>
+
+<div id="game-content"></div>
+</div>
+
+<script>
+const SCENES = [
+  {
+    id:0,
+    location:"TASK — Welcome orientation",
+    artColor:"#1D9E75",
+    artEmoji:"🏫",
+    artBg:"building",
+    narrator:"Your first day at TASK! You've been paired with <b>Marcus, age 10</b>, who has autism and sensory sensitivities. Before you meet him, a staff member gives you a quick briefing.",
+    speaker:"staff",
+    speakerEmoji:"👩‍💼",
+    dialogue:"Marcus loves dinosaurs and is great at puzzles. He can get overwhelmed by loud noises and sudden changes. He communicates differently — he may not make much eye contact, and that's totally normal. Any questions before you meet him?",
+    scenario:"How do you prepare to meet Marcus?",
+    choices:[
+      {text:"Review the notes on Marcus's interests and communication style, and ask the staff member what phrases or approaches work best for him.",type:"correct",label:"A"},
+      {text:"Skip the briefing — you're great with kids and will just wing it.",type:"wrong",label:"B"},
+      {text:"Ask the staff whether Marcus can \"just act normal\" since other kids will be around.",type:"wrong",label:"C"},
+      {text:"Read the notes quickly but also ask: \"Is there anything that really upsets him I should avoid?\"",type:"correct",label:"D"}
+    ],
+    correct:"A or D — Reading the file AND asking specific questions shows you're prepared and respectful of Marcus's individual needs. Being informed before you meet him sets the whole day up for success.",
+    wrong:"Skipping prep or asking him to \"act normal\" puts Marcus at risk of distress and shows a lack of respect for neurodiversity. Every child has a unique communication style worth honoring.",
+    trustChange:{correct:2,wrong:-1}
+  },
+  {
+    id:1,
+    location:"TASK — Art room",
+    artColor:"#EF9F27",
+    artEmoji:"🎨",
+    artBg:"art",
+    narrator:"You meet Marcus in the art room. He's sitting alone at a table, carefully arranging colored pencils by shade. He doesn't look up when you sit down.",
+    speaker:"kid",
+    speakerEmoji:"🧒",
+    dialogue:"...(keeps arranging pencils, doesn't make eye contact)",
+    scenario:"Marcus hasn't acknowledged you yet. What do you do?",
+    choices:[
+      {text:"Sit quietly nearby, let him finish what he's doing, and gently say: \"Hi Marcus. I'm here whenever you're ready.\"",type:"correct",label:"A"},
+      {text:"Tap him on the shoulder, crouch to his eye level and say \"Hey! Look at me! I'm your buddy today!\"",type:"wrong",label:"B"},
+      {text:"Move his pencils aside to get his attention and show him an activity you planned.",type:"wrong",label:"C"},
+      {text:"Wait for him to settle, then comment positively: \"Wow, you're really good at sorting those by color.\"",type:"correct",label:"D"}
+    ],
+    correct:"A or D — Giving Marcus space while staying present, then acknowledging his activity, respects his sensory needs and builds trust at his pace. Forcing eye contact or touch can cause real distress.",
+    wrong:"Tapping, physically interrupting, or demanding eye contact can be overwhelming or even painful for kids with autism and sensory sensitivities. Always let the child set the pace for first contact.",
+    trustChange:{correct:2,wrong:-2}
+  },
+  {
+    id:2,
+    location:"TASK — Snack time",
+    artColor:"#D4537E",
+    artEmoji:"🍎",
+    artBg:"snack",
+    narrator:"It's snack time. The room is getting noisy as other kids arrive. Marcus starts to rock slightly in his chair and covers his ears with his hands.",
+    speaker:"kid",
+    speakerEmoji:"🧒",
+    dialogue:"(rocking, hands over ears, eyes squeezed shut)",
+    scenario:"Marcus is showing signs of sensory overload. What's your response?",
+    choices:[
+      {text:"Calmly move closer and say softly: \"Hey Marcus, it's getting pretty loud in here. Want to go somewhere quieter for a minute?\"",type:"correct",label:"A"},
+      {text:"Tell him loudly: \"Marcus, stop covering your ears — you're fine, it's not even that loud!\"",type:"wrong",label:"B"},
+      {text:"Ignore it and keep talking to him as if nothing is happening.",type:"wrong",label:"C"},
+      {text:"Alert a staff member and ask where the quiet/calm-down space is, then gently offer to take him there.",type:"correct",label:"D"}
+    ],
+    correct:"A or D — Recognizing the signs and calmly offering a quieter space validates Marcus's experience. Involving staff when unsure is always the right call. Never minimize sensory distress.",
+    wrong:"Dismissing his reaction or ignoring it can escalate the situation into a full meltdown. Sensory overload is real and painful — your job is to support, not judge.",
+    trustChange:{correct:2,wrong:-2}
+  },
+  {
+    id:3,
+    location:"TASK — Dinosaur puzzle corner",
+    artColor:"#5DCAA5",
+    artEmoji:"🦕",
+    artBg:"puzzle",
+    narrator:"You've found a quiet corner with a dinosaur puzzle — Marcus's eyes light up. He starts talking rapidly about T-Rex fossils. It's hard to get a word in.",
+    speaker:"kid",
+    speakerEmoji:"🧒",
+    dialogue:"And the T-Rex had tiny arms but its bite force was 12,800 pounds per square inch and it could see really far and—",
+    scenario:"Marcus is deep in a topic he loves. How do you engage?",
+    choices:[
+      {text:"Interrupt him: \"Okay, okay — let's just do the puzzle, you're talking too much.\"",type:"wrong",label:"A"},
+      {text:"Listen actively, ask a genuine question like \"Which dinosaur do you think would win in a fight?\" and match his enthusiasm.",type:"correct",label:"B"},
+      {text:"Quietly do the puzzle by yourself while he talks, not really listening.",type:"neutral",label:"C"},
+      {text:"Engage with his topic, then gently transition: \"This T-Rex piece looks like the one you were talking about — want to find where it goes?\"",type:"correct",label:"D"}
+    ],
+    correct:"B or D — Engaging genuinely with a child's special interest builds deep trust and connection. Using that interest to bridge into activities is a great inclusive strategy.",
+    wrong:"Shutting down a child's special interest can feel like rejection and break the connection you've built. Even if it feels repetitive, their passion is a gift — lean into it.",
+    neutral:"Passively listening without engaging misses a huge bonding opportunity. You don't have to know about dinosaurs — curiosity is enough.",
+    trustChange:{correct:2,wrong:-2,neutral:0}
+  },
+  {
+    id:4,
+    location:"TASK — Gym / free play",
+    artColor:"#7F77DD",
+    artEmoji:"⚽",
+    artBg:"gym",
+    narrator:"Free play time in the gym. Another volunteer suggests a group game. Marcus hangs back at the edge of the room, watching but not joining.",
+    speaker:"volunteer",
+    speakerEmoji:"🙋",
+    dialogue:"Come on Marcus! Everyone's playing — get in there! Don't be shy!",
+    scenario:"The other volunteer is pressuring Marcus to join the group game. What do you do?",
+    choices:[
+      {text:"Back the other volunteer up: \"Yeah Marcus, come on — it'll be fun!\"",type:"wrong",label:"A"},
+      {text:"Quietly check in with Marcus: \"Do you want to watch for a bit first, or is there something else you'd like to do?\"",type:"correct",label:"B"},
+      {text:"Gently redirect the other volunteer: \"He can join when he's ready — let's not push it\" and stay with Marcus.",type:"correct",label:"C"},
+      {text:"Ignore the situation and go play the game yourself.",type:"wrong",label:"D"}
+    ],
+    correct:"B or C — Honoring Marcus's autonomy and protecting him from peer pressure is your role. Watching first is a valid form of participation. Gently redirecting other volunteers is appropriate and important.",
+    wrong:"Piling on pressure — even with good intentions — can feel coercive and unsafe. Abandoning him removes your support just when he needs it most.",
+    trustChange:{correct:2,wrong:-2}
+  },
+  {
+    id:5,
+    location:"TASK — Bathroom break",
+    artColor:"#888780",
+    artEmoji:"🚻",
+    artBg:"hallway",
+    narrator:"On the way to the bathroom, Marcus trips and scrapes his knee. He starts crying — loudly. A few kids look over.",
+    speaker:"kid",
+    speakerEmoji:"🧒",
+    dialogue:"(crying, holding knee) It hurts! It hurts! It hurts!",
+    scenario:"Marcus is hurt and upset. What do you do?",
+    choices:[
+      {text:"Kneel down calmly, say \"I see you — that looks really sore. Let's get you to the nurse right away\" and stay with him.",type:"correct",label:"A"},
+      {text:"Say \"You're okay! It's just a tiny scrape, stop crying\" to calm him quickly.",type:"wrong",label:"B"},
+      {text:"Pick him up without asking and carry him to the nurse.",type:"wrong",label:"C"},
+      {text:"Acknowledge his pain, ask \"Can I take a look?\" before touching, then escort him to the nurse while notifying a staff member.",type:"correct",label:"D"}
+    ],
+    correct:"A or D — Validating his pain, asking before touching, and getting a staff member involved are all the right steps. Kids with autism can have higher pain sensitivity, so never dismiss their reactions.",
+    wrong:"Dismissing pain or touching without consent breaks trust and can escalate distress. Always ask before physical contact, and never tell a child their feelings are wrong.",
+    trustChange:{correct:1,wrong:-2}
+  },
+  {
+    id:6,
+    location:"TASK — End of day",
+    artColor:"#D85A30",
+    artEmoji:"🌅",
+    artBg:"goodbye",
+    narrator:"The day is almost over. Marcus seems comfortable with you now. A parent arrives early for pickup — but Marcus hasn't been told yet and is mid-activity.",
+    speaker:"staff",
+    speakerEmoji:"👩‍💼",
+    dialogue:"Marcus's mom is here — can you tell him it's time to go?",
+    scenario:"Marcus is in the middle of something and doesn't know pickup is here. How do you handle the transition?",
+    choices:[
+      {text:"Immediately take his activity away and say \"Time to go, your mom is here!\"",type:"wrong",label:"A"},
+      {text:"Give him a 5-minute warning: \"Hey Marcus, your mom is almost here. You've got about 5 more minutes — want to finish what you're working on?\"",type:"correct",label:"B"},
+      {text:"Let a staff member handle it entirely and walk away.",type:"wrong",label:"C"},
+      {text:"Kneel beside him, give a calm warning, help him wrap up the activity himself, and walk with him to meet his mom.",type:"correct",label:"D"}
+    ],
+    correct:"B or D — Transition warnings are essential for kids with autism. Abrupt changes are a major stressor. Giving notice, letting him finish, and walking together makes the goodbye smooth and positive.",
+    wrong:"Sudden transitions without warning can cause serious distress and undo all the trust you've built. Never remove an activity without a countdown, and never leave a child unsupported during transitions.",
+    trustChange:{correct:2,wrong:-2}
+  }
+];
+
+let state={scene:0,score:0,hearts:5,trustLevel:0,answered:false,choices:[]};
+
+function heartDisplay(){
+  let h='';
+  for(let i=0;i<5;i++) h+='<span style="font-size:18px;opacity:'+(i<state.hearts?1:0.2)+'">♥</span>';
+  return h;
+}
+function trustText(){
+  if(state.trustLevel>=10) return 'Marcus trusts you completely!';
+  if(state.trustLevel>=7) return 'Marcus really likes you!';
+  if(state.trustLevel>=4) return 'Marcus is warming up to you';
+  if(state.trustLevel>=1) return 'Marcus is cautious';
+  return 'Marcus is uncertain';
+}
+
+function renderDots(){
+  const d=document.getElementById('progress-dots');
+  d.innerHTML=SCENES.map((s,i)=>`<div class="dot${i<state.scene?' done':i===state.scene?' active':''}" title="Scene ${i+1}"></div>`).join('');
+}
+
+function artSVG(scene){
+  const palettes={
+    building:{sky:'#B5D4F4',ground:'#C0DD97',wall:'#FAC775',roof:'#E24B4A',accent:'#1D9E75'},
+    art:{sky:'#FAEEDA',ground:'#F4C0D1',wall:'#CECBF6',roof:'#EF9F27',accent:'#D4537E'},
+    snack:{sky:'#E6F1FB',ground:'#EAF3DE',wall:'#F5C4B3',roof:'#D85A30',accent:'#EF9F27'},
+    puzzle:{sky:'#E1F5EE',ground:'#B5D4F4',wall:'#9FE1CB',roof:'#1D9E75',accent:'#FAC775'},
+    gym:{sky:'#EEEDFE',ground:'#CED4F6',wall:'#AFA9EC',roof:'#534AB7',accent:'#EF9F27'},
+    hallway:{sky:'#F1EFE8',ground:'#D3D1C7',wall:'#B4B2A9',roof:'#5F5E5A',accent:'#378ADD'},
+    goodbye:{sky:'#FAEEDA',ground:'#F0997B',wall:'#EF9F27',roof:'#D85A30',accent:'#534AB7'}
+  };
+  const p=palettes[scene.artBg]||palettes.building;
+  return `<svg width="100%" viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg">
+    <rect width="700" height="180" fill="${p.sky}"/>
+    <ellipse cx="120" cy="50" rx="60" ry="28" fill="white" opacity="0.6"/>
+    <ellipse cx="580" cy="35" rx="45" ry="20" fill="white" opacity="0.5"/>
+    <rect x="0" y="130" width="700" height="50" fill="${p.ground}"/>
+    <rect x="240" y="60" width="220" height="80" fill="${p.wall}" rx="4"/>
+    <polygon points="240,60 350,20 460,60" fill="${p.roof}"/>
+    <rect x="320" y="100" width="40" height="40" fill="${p.accent}" rx="3"/>
+    <rect x="270" y="80" width="35" height="30" fill="${p.sky}" rx="2" opacity="0.7"/>
+    <rect x="395" y="80" width="35" height="30" fill="${p.sky}" rx="2" opacity="0.7"/>
+    <rect x="100" y="110" width="25" height="20" fill="${p.roof}" rx="10"/>
+    <rect x="108" y="100" width="9" height="12" fill="${p.wall}"/>
+    <rect x="555" y="105" width="30" height="25" fill="${p.accent}" rx="10"/>
+    <rect x="565" y="95" width="10" height="12" fill="${p.wall}"/>
+    <text x="350" y="170" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="700" fill="rgba(0,0,0,0.4)">${scene.location}</text>
+  </svg>`;
+}
+
+function render(){
+  if(state.scene>=SCENES.length){renderEnd();return;}
+  const s=SCENES[state.scene];
+  document.getElementById('score-display').textContent='Score: '+state.score;
+  document.getElementById('hearts-display').innerHTML=heartDisplay();
+  document.getElementById('trust-label').textContent=trustText();
+  renderDots();
+  const avatarEmoji=s.speaker==='kid'?s.speakerEmoji:s.speaker==='staff'?s.speakerEmoji:'🎤';
+  const bubbleCls=s.speaker==='kid'?'bubble kid-bubble':'bubble';
+  const avatarCls=s.speaker==='kid'?'avatar kid':'avatar volunteer';
+  document.getElementById('game-content').innerHTML=`<div class="scene-card fade-in">
+    <div class="scene-art">${artSVG(s)}</div>
+    <div class="scene-body">
+      <div class="speaker-row">
+        <div class="avatar narrator">📖</div>
+        <div class="bubble narrator-bubble">${s.narrator}</div>
+      </div>
+      <div class="speaker-row">
+        <div class="${avatarCls}">${avatarEmoji}</div>
+        <div class="${bubbleCls}">${s.dialogue}</div>
+      </div>
+      <div class="scenario-title">${s.scenario}</div>
+      <div class="choices" id="choices-area">
+        ${s.choices.map((c,i)=>`<button class="choice-btn" onclick="choose(${i})" data-idx="${i}"><span class="choice-letter">${c.label}</span>${c.text}</button>`).join('')}
+      </div>
+      <div class="result-box" id="result-box"></div>
+      <button class="next-btn" id="next-btn" onclick="nextScene()">${state.scene<SCENES.length-1?'Continue to next scenario →':'See your final results →'}</button>
+    </div>
+  </div>`;
+}
+
+function choose(idx){
+  if(state.answered)return;
+  state.answered=true;
+  const s=SCENES[state.scene];
+  const c=s.choices[idx];
+  const type=c.type;
+  const tc=s.trustChange;
+  const btns=document.querySelectorAll('.choice-btn');
+  btns.forEach((b,i)=>{
+    const ct=s.choices[i].type;
+    if(i===idx) b.classList.add(ct==='correct'?'correct':ct==='wrong'?'wrong':'neutral');
+    else b.classList.add('disabled');
+    if(ct==='correct'&&i!==idx) b.style.opacity='0.4';
+  });
+  const rb=document.getElementById('result-box');
+  let msg,cls,pts;
+  if(type==='correct'){
+    pts=10;state.score+=pts;state.trustLevel+=tc.correct||2;
+    msg=`<div class="result-title">✓ Great choice! +${pts} points</div>${s.correct}`;
+    cls='correct';
+  } else if(type==='wrong'){
+    pts=0;state.hearts=Math.max(0,state.hearts-1);state.trustLevel=Math.max(0,state.trustLevel+(tc.wrong||(-2)));
+    msg=`<div class="result-title">✗ That could cause harm</div>${s.wrong}`;
+    cls='wrong';
+  } else {
+    pts=3;state.score+=pts;
+    msg=`<div class="result-title">~ Could be better +${pts} pts</div>${s.neutral||'There was a more effective response available.'}`;
+    cls='neutral';
+  }
+  rb.innerHTML=msg;rb.className='result-box show '+cls;
+  document.getElementById('hearts-display').innerHTML=heartDisplay();
+  document.getElementById('trust-label').textContent=trustText();
+  document.getElementById('score-display').textContent='Score: '+state.score;
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextScene(){
+  state.scene++;state.answered=false;
+  render();
+  document.getElementById('game').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderEnd(){
+  renderDots();
+  const total=SCENES.length*10;
+  const pct=Math.round((state.score/total)*100);
+  let badge,title,sub;
+  if(pct>=80){badge='🌟';title='Excellent volunteer!';sub='Marcus had a wonderful day because of you. You showed patience, empathy, and real skill working with a child with special needs. You\'re ready for TASK!';}
+  else if(pct>=50){badge='👏';title='Good effort!';sub='You made many great choices today. Review the feedback on the scenarios you missed — with a bit more practice, you\'ll be a fantastic volunteer.';}
+  else{badge='📚';title='Keep learning!';sub='Volunteering with kids with special needs takes preparation. Review the correct answers above and consider re-taking this training before your first day.';}
+  document.getElementById('game-content').innerHTML=`<div class="scene-card fade-in"><div class="scene-body"><div class="end-screen">
+    <div class="end-badge">${badge}</div>
+    <div class="end-title">${title}</div>
+    <div class="end-sub">${sub}</div>
+    <div class="end-stats">
+      <div class="end-stat"><div class="end-stat-num">${state.score}/${total}</div><div class="end-stat-lbl">Points scored</div></div>
+      <div class="end-stat"><div class="end-stat-num">${state.hearts}/5</div><div class="end-stat-lbl">Hearts remaining</div></div>
+      <div class="end-stat"><div class="end-stat-num">${state.trustLevel}</div><div class="end-stat-lbl">Trust built</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">Play again ↺</button>
+  </div></div></div>`;
+  document.getElementById('score-display').textContent='Final: '+state.score+'/'+total;
+}
+
+function restartGame(){
+  state={scene:0,score:0,hearts:5,trustLevel:0,answered:false,choices:[]};
+  render();
+}
+
+render();
+</script>
